@@ -46,6 +46,32 @@
 
 (advice-add 'org-html-link :around #'op/org-html-link--resolve-id)
 
+;;; Collapsible headlines via <details>/<summary>
+;; org-html outputs <div id="outline-container-*"> with <h2>/<h3> etc. inside.
+;; This script rewires those into native <details>/<summary> on page load,
+;; processing deepest-first so nesting is preserved correctly.
+(defvar op/html-head-extra
+  "<style>
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary > * { display: inline; margin: 0; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sections = Array.from(document.querySelectorAll('div[id^=\"outline-container-\"]'));
+  sections.reverse().forEach(div => {
+    const h = div.querySelector(':scope > h1,:scope > h2,:scope > h3,:scope > h4,:scope > h5,:scope > h6');
+    if (!h) return;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.appendChild(h);
+    details.appendChild(summary);
+    while (div.firstChild) details.appendChild(div.firstChild);
+    div.appendChild(details);
+  });
+});
+</script>")
+
 ;;; Publish configuration
 (setq org-publish-project-alist
       `(("op-html"
@@ -60,6 +86,7 @@
          :with-creator          nil
          :section-numbers       nil
          :html-validation-link  nil
+         :html-head-extra       ,op/html-head-extra
          :with-broken-links     mark              ; render broken links as-is, don't abort
          :auto-sitemap          t
          :sitemap-filename      "index.html"
