@@ -52,8 +52,7 @@
 ;; processing deepest-first so nesting is preserved correctly.
 (defvar op/html-head-extra
   "<style>
-details > summary { cursor: pointer; list-style: none; }
-details > summary::-webkit-details-marker { display: none; }
+details > summary { cursor: pointer; }
 details > summary > * { display: inline; margin: 0; }
 </style>
 <script>
